@@ -1,4 +1,4 @@
--- Snipe For Animals Studio (ACX-Style UI, Filters, Caught Banner & Adaptive Loop)
+-- Zck Hub | Snipe For Animals Studio (macOS Translucent Glass UI, Filters, Caught Banner & Adaptive Loop)
 -- PlaceId: 134649509355224
 
 if type(_G.__SFA_SHUTDOWN) == "function" then
@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CoreGui = game:GetService("CoreGui")
 local VirtualUser = game:GetService("VirtualUser")
 local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
 
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
@@ -51,18 +52,20 @@ local SIZE_OPTIONS = {
 local PRIORITY_OPTIONS = { "Best Tier+Mut", "Mutated First", "Highest Size", "Nearest" }
 
 local THEME = {
-	bg = Color3.fromRGB(14, 17, 23),
-	panel = Color3.fromRGB(20, 25, 34),
-	card = Color3.fromRGB(26, 32, 44),
-	control = Color3.fromRGB(34, 42, 58),
-	text = Color3.fromRGB(236, 240, 247),
-	subtext = Color3.fromRGB(148, 163, 184),
-	border = Color3.fromRGB(48, 58, 80),
-	accent = Color3.fromRGB(59, 130, 246),
-	green = Color3.fromRGB(22, 163, 74),
-	red = Color3.fromRGB(220, 38, 38),
-	amber = Color3.fromRGB(217, 119, 6),
-	purple = Color3.fromRGB(139, 92, 246),
+	bg = Color3.fromRGB(18, 20, 27),
+	panel = Color3.fromRGB(24, 27, 36),
+	card = Color3.fromRGB(30, 34, 46),
+	control = Color3.fromRGB(44, 49, 64),
+	controlHover = Color3.fromRGB(56, 63, 82),
+	text = Color3.fromRGB(244, 246, 252),
+	subtext = Color3.fromRGB(152, 162, 182),
+	border = Color3.fromRGB(255, 255, 255),
+	accent = Color3.fromRGB(10, 132, 255),
+	accentSoft = Color3.fromRGB(45, 156, 255),
+	green = Color3.fromRGB(40, 200, 64),
+	red = Color3.fromRGB(255, 95, 87),
+	amber = Color3.fromRGB(254, 188, 46),
+	purple = Color3.fromRGB(175, 122, 255),
 }
 
 local state = {
@@ -358,18 +361,26 @@ local function stepUpgrades()
 	end
 end
 
--- UI Helpers (ACX Studio style)
+-- UI Helpers (Zck Hub macOS Translucent Glass)
 local function addCorner(inst, r)
 	local c = Instance.new("UICorner", inst)
 	c.CornerRadius = UDim.new(0, r or 8)
 	return c
 end
 
-local function addStroke(inst, col, th)
+local function addStroke(inst, col, th, trans)
 	local s = Instance.new("UIStroke", inst)
 	s.Color = col or THEME.border
 	s.Thickness = th or 1
+	s.Transparency = trans ~= nil and trans or 0.88
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	return s
+end
+
+local function uiTween(inst, dur, props)
+	local tw = TweenService:Create(inst, TweenInfo.new(dur or 0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props)
+	tw:Play()
+	return tw
 end
 
 local function mkLbl(parent, pos, size, text, col, sz, wrap, font)
@@ -389,9 +400,10 @@ local function createCard(parent, pos, size)
 	local f = Instance.new("Frame", parent)
 	f.Position, f.Size = pos, size
 	f.BackgroundColor3 = THEME.card
+	f.BackgroundTransparency = 0.30
 	f.BorderSizePixel = 0
-	addCorner(f, 8)
-	addStroke(f, THEME.border, 1)
+	addCorner(f, 10)
+	addStroke(f, THEME.border, 1, 0.88)
 	return f
 end
 
@@ -399,45 +411,58 @@ local function createToggleRow(parent, titleText, pos, size, initVal, accentCol,
 	local row = Instance.new("TextButton", parent)
 	row.Position, row.Size = pos, size
 	row.BackgroundColor3 = THEME.control
+	row.BackgroundTransparency = 0.24
 	row.BorderSizePixel = 0
 	row.Text = ""
 	row.AutoButtonColor = false
 	addCorner(row, 7)
-	addStroke(row, THEME.border, 1)
+	addStroke(row, THEME.border, 1, 0.91)
 
 	local dot = Instance.new("Frame", row)
-	dot.Size = UDim2.fromOffset(8, 8)
-	dot.Position = UDim2.new(0, 10, 0.5, -4)
+	dot.Size = UDim2.fromOffset(7, 7)
+	dot.Position = UDim2.new(0, 10, 0.5, -3)
 	dot.BorderSizePixel = 0
 	addCorner(dot, 99)
 
 	local lbl = mkLbl(row, UDim2.fromOffset(22, 0), UDim2.new(1, -68, 1, 0), titleText, THEME.text, 11, false, Enum.Font.GothamSemibold)
 	lbl.TextTruncate = Enum.TextTruncate.AtEnd
-	local pill = Instance.new("TextLabel", row)
-	pill.Size = UDim2.fromOffset(34, 18)
-	pill.Position = UDim2.new(1, -40, 0.5, -9)
-	pill.ZIndex = row.ZIndex + 1
+
+	local pill = Instance.new("Frame", row)
+	pill.Size = UDim2.fromOffset(36, 18)
+	pill.Position = UDim2.new(1, -44, 0.5, -9)
 	pill.BorderSizePixel = 0
-	pill.Font = Enum.Font.GothamBold
-	pill.TextSize = 10
-	pill.TextColor3 = Color3.new(1, 1, 1)
-	addCorner(pill, 5)
+	addCorner(pill, 99)
+
+	local knob = Instance.new("Frame", pill)
+	knob.Size = UDim2.fromOffset(14, 14)
+	knob.BackgroundColor3 = Color3.fromRGB(250, 252, 255)
+	knob.BorderSizePixel = 0
+	addCorner(knob, 99)
 
 	local val = initVal
-	local function refresh()
+	local function refresh(anim)
+		local col = val and (accentCol or THEME.green) or Color3.fromRGB(70, 76, 94)
+		local kPos = val and UDim2.fromOffset(20, 2) or UDim2.fromOffset(2, 2)
 		dot.BackgroundColor3 = val and (accentCol or THEME.green) or THEME.subtext
-		pill.BackgroundColor3 = val and (accentCol or THEME.green) or THEME.panel
-		pill.Text = val and "ON" or "OFF"
 		lbl.TextColor3 = val and THEME.text or THEME.subtext
+		if anim then
+			uiTween(pill, 0.14, { BackgroundColor3 = col })
+			uiTween(knob, 0.14, { Position = kPos })
+		else
+			pill.BackgroundColor3 = col
+			knob.Position = kPos
+		end
 	end
-	refresh()
+	refresh(false)
 
+	row.MouseEnter:Connect(function() uiTween(row, 0.12, { BackgroundColor3 = THEME.controlHover }) end)
+	row.MouseLeave:Connect(function() uiTween(row, 0.12, { BackgroundColor3 = THEME.control }) end)
 	row.MouseButton1Click:Connect(function()
 		val = not val
-		refresh()
+		refresh(true)
 		onChange(val)
 	end)
-	return row, refresh
+	return row, function() refresh(true) end
 end
 
 local function createChip(parent, text, pos, size, isActiveFn, onClick)
@@ -447,12 +472,18 @@ local function createChip(parent, text, pos, size, isActiveFn, onClick)
 	btn.Text = text
 	btn.Font = Enum.Font.GothamBold
 	btn.TextSize = 10
-	addCorner(btn, 6)
-	addStroke(btn, THEME.border, 1)
+	btn.AutoButtonColor = false
+	addCorner(btn, 7)
+	local st = addStroke(btn, THEME.border, 1, 0.90)
 	local function paint()
 		local on = isActiveFn()
-		btn.BackgroundColor3 = on and THEME.accent or THEME.control
+		uiTween(btn, 0.12, {
+			BackgroundColor3 = on and THEME.accent or THEME.control,
+			BackgroundTransparency = on and 0.18 or 0.28,
+		})
 		btn.TextColor3 = on and Color3.new(1, 1, 1) or THEME.subtext
+		st.Color = on and THEME.accentSoft or THEME.border
+		st.Transparency = on and 0.55 or 0.90
 	end
 	paint()
 	btn.MouseButton1Click:Connect(function()
@@ -462,83 +493,101 @@ local function createChip(parent, text, pos, size, isActiveFn, onClick)
 	return btn, paint
 end
 
--- Build ACX-style Window
+-- Build Zck Hub macOS Translucent Window
 local gui = Instance.new("ScreenGui")
 gui.Name = "SnipeForAnimalsUI"
 gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 pcall(function() gui.Parent = CoreGui end)
 if not gui.Parent then gui.Parent = PlayerGui end
 
 local win = Instance.new("Frame", gui)
-win.Size = UDim2.fromOffset(540, 390)
+win.Size = UDim2.fromOffset(548, 396)
 win.Position = UDim2.new(0.03, 0, 0.2, 0)
 win.BackgroundColor3 = THEME.bg
+win.BackgroundTransparency = 0.16
 win.BorderSizePixel = 0
 win.ClipsDescendants = true
-addCorner(win, 10)
-addStroke(win, THEME.accent, 1.5)
+addCorner(win, 14)
+addStroke(win, THEME.border, 1, 0.84)
+do
+	local grad = Instance.new("UIGradient", win)
+	grad.Color = ColorSequence.new(Color3.fromRGB(32, 36, 48), Color3.fromRGB(14, 16, 22))
+	grad.Rotation = 135
+end
 
 local header = Instance.new("Frame", win)
 header.Size = UDim2.new(1, 0, 0, 38)
-header.BackgroundColor3 = THEME.panel
+header.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+header.BackgroundTransparency = 0.96
 header.BorderSizePixel = 0
-addCorner(header, 10)
+local headerDiv = Instance.new("Frame", header)
+headerDiv.Position, headerDiv.Size = UDim2.new(0, 0, 1, -1), UDim2.new(1, 0, 0, 1)
+headerDiv.BackgroundColor3, headerDiv.BackgroundTransparency, headerDiv.BorderSizePixel = THEME.border, 0.90, 0
 
-mkLbl(header, UDim2.fromOffset(14, 0), UDim2.new(1, -90, 1, 0), "Snipe For Animals Studio", THEME.text, 13, false, Enum.Font.GothamBold)
+local function mkTrafficDot(xPos, col, glyph)
+	local d = Instance.new("TextButton", header)
+	d.Size, d.Position = UDim2.fromOffset(12, 12), UDim2.fromOffset(xPos, 13)
+	d.BackgroundColor3, d.Text, d.TextColor3 = col, "", Color3.fromRGB(30, 18, 18)
+	d.Font, d.TextSize, d.AutoButtonColor = Enum.Font.GothamBold, 9, false
+	addCorner(d, 99)
+	addStroke(d, Color3.fromRGB(0, 0, 0), 1, 0.78)
+	d.MouseEnter:Connect(function() d.Text = glyph end)
+	d.MouseLeave:Connect(function() d.Text = "" end)
+	return d
+end
+local closeBtn = mkTrafficDot(14, THEME.red, "x")
+local minBtn = mkTrafficDot(34, THEME.amber, "-")
+local glassBtn = mkTrafficDot(54, THEME.green, "+")
 
-local minBtn = Instance.new("TextButton", header)
-minBtn.Size = UDim2.fromOffset(26, 24)
-minBtn.Position = UDim2.new(1, -62, 0, 7)
-minBtn.BackgroundColor3 = THEME.control
-minBtn.Text = "-"
-minBtn.TextColor3 = THEME.text
-minBtn.Font = Enum.Font.GothamBold
-minBtn.TextSize = 14
-addCorner(minBtn, 6)
+mkLbl(header, UDim2.fromOffset(76, 0), UDim2.new(1, -150, 1, 0), "Zck Hub | Snipe For Animals", THEME.text, 13, false, Enum.Font.GothamBold)
+mkLbl(header, UDim2.new(1, -86, 0, 0), UDim2.fromOffset(76, 38), "RightShift", THEME.subtext, 10, false, Enum.Font.GothamMedium).TextXAlignment = Enum.TextXAlignment.Right
 
-local closeBtn = Instance.new("TextButton", header)
-closeBtn.Size = UDim2.fromOffset(26, 24)
-closeBtn.Position = UDim2.new(1, -32, 0, 7)
-closeBtn.BackgroundColor3 = THEME.red
-closeBtn.Text = "X"
-closeBtn.TextColor3 = Color3.new(1, 1, 1)
-closeBtn.Font = Enum.Font.GothamBold
-closeBtn.TextSize = 11
-addCorner(closeBtn, 6)
+local sidebar
+local highGlass = false
 closeBtn.MouseButton1Click:Connect(function() _G.__SFA_SHUTDOWN() end)
-
 minBtn.MouseButton1Click:Connect(function()
 	state.minimized = not state.minimized
-	win.Size = state.minimized and UDim2.fromOffset(540, 38) or UDim2.fromOffset(540, 390)
-	minBtn.Text = state.minimized and "+" or "-"
+	uiTween(win, 0.16, { Size = state.minimized and UDim2.fromOffset(548, 38) or UDim2.fromOffset(548, 396) })
 end)
+glassBtn.MouseButton1Click:Connect(function()
+	highGlass = not highGlass
+	uiTween(win, 0.16, { BackgroundTransparency = highGlass and 0.30 or 0.16 })
+	if sidebar then uiTween(sidebar, 0.16, { BackgroundTransparency = highGlass and 0.42 or 0.28 }) end
+end)
+
+table.insert(state.connections, UserInputService.InputBegan:Connect(function(inp, gpe)
+	if not gpe and inp.KeyCode == Enum.KeyCode.RightShift then
+		gui.Enabled = not gui.Enabled
+	end
+end))
 
 do
 	local dragging, dragStart, startPos
-	header.InputBegan:Connect(function(inp)
+	table.insert(state.connections, header.InputBegan:Connect(function(inp)
 		if inp.UserInputType == Enum.UserInputType.MouseButton1 then
 			dragging = true
 			dragStart = inp.Position
 			startPos = win.Position
 		end
-	end)
-	UserInputService.InputChanged:Connect(function(inp)
+	end))
+	table.insert(state.connections, UserInputService.InputChanged:Connect(function(inp)
 		if dragging and inp.UserInputType == Enum.UserInputType.MouseMovement then
 			local d = inp.Position - dragStart
 			win.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
 		end
-	end)
-	UserInputService.InputEnded:Connect(function(inp)
+	end))
+	table.insert(state.connections, UserInputService.InputEnded:Connect(function(inp)
 		if inp.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
-	end)
+	end))
 end
 
--- Prominent Live Caught Banner (right below header!)
-local caughtBanner = mkLbl(win, UDim2.fromOffset(8, 42), UDim2.new(1, -16, 0, 32), "  LAST CAUGHT: Ready (Total: " .. tostring(LocalPlayer:GetAttribute("Caught") or 0) .. ")", Color3.fromRGB(74, 222, 128), 14, false, Enum.Font.GothamBold)
-caughtBanner.BackgroundTransparency = 0
-caughtBanner.BackgroundColor3 = Color3.fromRGB(18, 36, 28)
-addCorner(caughtBanner, 7)
-addStroke(caughtBanner, THEME.green, 1)
+-- Prominent Live Caught Banner (frosted emerald glass right below header)
+local caughtBanner = mkLbl(win, UDim2.fromOffset(10, 44), UDim2.new(1, -20, 0, 32), "  LAST CAUGHT: Ready (Total: " .. tostring(LocalPlayer:GetAttribute("Caught") or 0) .. ")", Color3.fromRGB(115, 240, 160), 13, false, Enum.Font.GothamBold)
+caughtBanner.BackgroundTransparency = 0.26
+caughtBanner.BackgroundColor3 = Color3.fromRGB(20, 54, 36)
+addCorner(caughtBanner, 8)
+addStroke(caughtBanner, THEME.green, 1, 0.55)
 
 table.insert(state.connections, LocalPlayer:GetAttributeChangedSignal("Caught"):Connect(function()
 	local total = LocalPlayer:GetAttribute("Caught") or 0
@@ -553,39 +602,44 @@ table.insert(state.connections, LocalPlayer:GetAttributeChangedSignal("Caught"):
 end))
 
 -- Left Sidebar
-local sidebar = Instance.new("Frame", win)
-sidebar.Position = UDim2.fromOffset(8, 80)
-sidebar.Size = UDim2.new(0, 108, 1, -118)
+sidebar = Instance.new("Frame", win)
+sidebar.Position = UDim2.fromOffset(10, 82)
+sidebar.Size = UDim2.new(0, 108, 1, -120)
 sidebar.BackgroundColor3 = THEME.panel
+sidebar.BackgroundTransparency = 0.28
 sidebar.BorderSizePixel = 0
-addCorner(sidebar, 8)
-addStroke(sidebar, THEME.border, 1)
+addCorner(sidebar, 10)
+addStroke(sidebar, THEME.border, 1, 0.88)
 
 -- Content Area
 local content = Instance.new("Frame", win)
-content.Position = UDim2.fromOffset(124, 80)
-content.Size = UDim2.new(1, -132, 1, -118)
+content.Position = UDim2.fromOffset(126, 82)
+content.Size = UDim2.new(1, -136, 1, -120)
 content.BackgroundTransparency = 1
 
--- Bottom Status Badge
-local statusBadge = mkLbl(win, UDim2.new(0, 8, 1, -30), UDim2.new(1, -16, 0, 22), "  Status: Idle", THEME.subtext, 11, false, Enum.Font.GothamSemibold)
-statusBadge.BackgroundTransparency = 0
-statusBadge.BackgroundColor3 = THEME.panel
-addCorner(statusBadge, 6)
-addStroke(statusBadge, THEME.border, 1)
+-- Bottom Status Capsule
+local statusBadge = mkLbl(win, UDim2.new(0, 10, 1, -30), UDim2.new(1, -20, 0, 22), "  Status: Idle", THEME.text, 11, false, Enum.Font.GothamSemibold)
+statusBadge.BackgroundTransparency = 0.30
+statusBadge.BackgroundColor3 = THEME.control
+statusBadge.TextTruncate = Enum.TextTruncate.AtEnd
+addCorner(statusBadge, 8)
+addStroke(statusBadge, THEME.border, 1, 0.88)
 
-local pages, tabBtns = {}, {}
+local pages, tabBtns, tabStrokes = {}, {}, {}
 local function makeTab(name, order)
 	local btn = Instance.new("TextButton", sidebar)
-	btn.Position = UDim2.fromOffset(6, 8 + (order - 1) * 36)
+	btn.Position = UDim2.fromOffset(6, 8 + (order - 1) * 35)
 	btn.Size = UDim2.new(1, -12, 0, 30)
 	btn.BackgroundColor3 = THEME.control
+	btn.BackgroundTransparency = 0.58
 	btn.BorderSizePixel = 0
 	btn.Text = name
-	btn.Font = Enum.Font.GothamBold
+	btn.Font = Enum.Font.GothamSemibold
 	btn.TextSize = 11
 	btn.TextColor3 = THEME.subtext
-	addCorner(btn, 6)
+	btn.AutoButtonColor = false
+	addCorner(btn, 7)
+	tabStrokes[name] = addStroke(btn, THEME.border, 1, 1)
 
 	local page = Instance.new("Frame", content)
 	page.Size = UDim2.fromScale(1, 1)
@@ -597,9 +651,16 @@ local function makeTab(name, order)
 	btn.MouseButton1Click:Connect(function()
 		state.activeTab = name
 		for k, p in pairs(pages) do
-			p.Visible = (k == name)
-			tabBtns[k].BackgroundColor3 = (k == name) and THEME.accent or THEME.control
-			tabBtns[k].TextColor3 = (k == name) and Color3.new(1, 1, 1) or THEME.subtext
+			local on = (k == name)
+			p.Visible = on
+			uiTween(tabBtns[k], 0.14, {
+				BackgroundColor3 = on and THEME.accent or THEME.control,
+				BackgroundTransparency = on and 0.18 or 0.58,
+			})
+			tabBtns[k].TextColor3 = on and THEME.text or THEME.subtext
+			tabBtns[k].Font = on and Enum.Font.GothamBold or Enum.Font.GothamSemibold
+			tabStrokes[k].Color = on and THEME.accentSoft or THEME.border
+			tabStrokes[k].Transparency = on and 0.55 or 1
 		end
 	end)
 	return page
@@ -612,7 +673,11 @@ local statsPage = makeTab("Stats", 4)
 
 pages.Farm.Visible = true
 tabBtns.Farm.BackgroundColor3 = THEME.accent
-tabBtns.Farm.TextColor3 = Color3.new(1, 1, 1)
+tabBtns.Farm.BackgroundTransparency = 0.18
+tabBtns.Farm.TextColor3 = THEME.text
+tabBtns.Farm.Font = Enum.Font.GothamBold
+tabStrokes.Farm.Color = THEME.accentSoft
+tabStrokes.Farm.Transparency = 0.55
 
 -- FARM TAB
 local fL = createCard(farmPage, UDim2.fromOffset(0, 0), UDim2.new(0.5, -4, 1, 0))
@@ -664,12 +729,13 @@ local sizeBtn = Instance.new("TextButton", flCard)
 sizeBtn.Position = UDim2.fromOffset(8, 140)
 sizeBtn.Size = UDim2.new(0.5, -12, 0, 28)
 sizeBtn.BackgroundColor3 = THEME.control
+sizeBtn.BackgroundTransparency = 0.24
 sizeBtn.TextColor3 = THEME.text
 sizeBtn.Font = Enum.Font.GothamBold
 sizeBtn.TextSize = 11
 sizeBtn.Text = "Min Size: " .. SIZE_OPTIONS[state.filterMinSizeIdx].label
-addCorner(sizeBtn, 6)
-addStroke(sizeBtn, THEME.border, 1)
+addCorner(sizeBtn, 7)
+addStroke(sizeBtn, THEME.border, 1, 0.90)
 sizeBtn.MouseButton1Click:Connect(function()
 	state.filterMinSizeIdx = (state.filterMinSizeIdx % #SIZE_OPTIONS) + 1
 	sizeBtn.Text = "Min Size: " .. SIZE_OPTIONS[state.filterMinSizeIdx].label
@@ -679,12 +745,13 @@ local prioBtn = Instance.new("TextButton", flCard)
 prioBtn.Position = UDim2.new(0.5, 4, 0, 140)
 prioBtn.Size = UDim2.new(0.5, -12, 0, 28)
 prioBtn.BackgroundColor3 = THEME.control
+prioBtn.BackgroundTransparency = 0.24
 prioBtn.TextColor3 = THEME.text
 prioBtn.Font = Enum.Font.GothamBold
 prioBtn.TextSize = 11
 prioBtn.Text = "Priority: " .. PRIORITY_OPTIONS[state.filterPriorityIdx]
-addCorner(prioBtn, 6)
-addStroke(prioBtn, THEME.border, 1)
+addCorner(prioBtn, 7)
+addStroke(prioBtn, THEME.border, 1, 0.90)
 prioBtn.MouseButton1Click:Connect(function()
 	state.filterPriorityIdx = (state.filterPriorityIdx % #PRIORITY_OPTIONS) + 1
 	prioBtn.Text = "Priority: " .. PRIORITY_OPTIONS[state.filterPriorityIdx]
